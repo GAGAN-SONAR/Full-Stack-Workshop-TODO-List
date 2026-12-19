@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Calendar · Flowlist{% endblock %}
+{% block content %}
+<div class="page-heading calendar-heading">
+    <div><span class="eyebrow">SCHEDULE</span><h1>{{ calendar_month_name }}</h1></div>
+    <div class="calendar-controls">
+        <a class="icon-button" href="{{ url_for('main.calendar', year=calendar_year if calendar_month > 1 else calendar_year-1, month=calendar_month-1 if calendar_month > 1 else 12) }}"><i class="bi bi-chevron-left"></i></a>
+        <a class="btn btn-light" href="{{ url_for('main.calendar') }}">Today</a>
+        <a class="icon-button" href="{{ url_for('main.calendar', year=calendar_year if calendar_month < 12 else calendar_year+1, month=calendar_month+1 if calendar_month < 12 else 1) }}"><i class="bi bi-chevron-right"></i></a>
+    </div>
+</div>
+<section class="panel calendar-panel">
+    <div class="calendar-weekdays">{% for day in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<div>{{ day }}</div>{% endfor %}</div>
+    <div class="calendar-grid">
+        {% for blank in range(first_weekday) %}<div class="calendar-day blank"></div>{% endfor %}
+        {% for day in range(1, month_days + 1) %}
+        <div class="calendar-day" data-day="{{ day }}"><div class="day-number">{{ day }}</div>
+            {% for task in calendar_tasks.get(day, []) %}
+            <button type="button" class="calendar-task" data-task-id="{{ task.id }}" title="{{ task.title }}"><span style="--priority: {{ '#ef4444' if task.priority == 'Urgent' else '#f59e0b' if task.priority == 'High' else '#6366f1' }}"></span>{{ task.title }}</button>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

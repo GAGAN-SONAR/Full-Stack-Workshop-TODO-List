@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title|default('My Tasks') }} · Flowlist{% endblock %}
+{% block content %}
+<div class="page-heading list-heading">
+    <div><span class="eyebrow">TASKS</span><h1>{{ page_title|default('My Tasks') }}</h1><p>{{ tasks|length }} task{{ '' if tasks|length == 1 else 's' }} in this view</p></div>
+    <button class="quick-add heading-add" type="button" data-bs-toggle="modal" data-bs-target="#taskModal"><i class="bi bi-plus-lg"></i>Add task</button>
+</div>
+<section class="panel list-panel">
+    <form class="task-toolbar" action="{{ url_for('main.task_list') }}" method="get">
+        <div class="toolbar-search"><i class="bi bi-search"></i><input name="q" value="{{ request.args.get('q', '') }}" placeholder="Search tasks"></div>
+        <select name="status" onchange="this.form.submit()"><option value="">Status</option>{% for value in ['Pending','In Progress','Completed'] %}<option value="{{ value }}" {{ 'selected' if request.args.get('status') == value }}>{{ value }}</option>{% endfor %}</select>
+        <select name="priority" onchange="this.form.submit()"><option value="">Priority</option>{% for value in ['Low','Medium','High','Urgent'] %}<option value="{{ value }}" {{ 'selected' if request.args.get('priority') == value }}>{{ value }}</option>{% endfor %}</select>
+        <select name="category" onchange="this.form.submit()"><option value="">Category</option>{% for category in categories %}<option value="{{ category.id }}" {{ 'selected' if request.args.get('category') == category.id|string }}>{{ category.name }}</option>{% endfor %}</select>
+        <select name="sort" onchange="this.form.submit()"><option value="due" {{ 'selected' if request.args.get('sort','due') == 'due' }}>Due date</option><option value="priority" {{ 'selected' if request.args.get('sort') == 'priority' }}>Priority</option><option value="created" {{ 'selected' if request.args.get('sort') == 'created' }}>Created</option></select>
+    </form>
+    <form action="{{ url_for('tasks.bulk_tasks') }}" method="post" id="bulkForm">
+        <div class="bulk-bar"><label><input type="checkbox" id="selectAll">Select all</label><select name="action" required><option value="">Bulk action</option><option value="complete">Mark complete</option><option value="reopen">Reopen</option><option value="delete">Delete</option></select><button type="submit" class="btn btn-sm btn-primary">Apply</button></div>
+        <div class="task-list">
+            {% for task in tasks %}
+            <div class="bulk-row"><input type="checkbox" name="task_ids" value="{{ task.id }}" class="bulk-check"></div>
+            {% include "partials/task_row.html" %}
+            {% else %}<div class="empty-state"><i class="bi bi-list-check"></i><strong>No tasks found</strong><p>Try changing your filters or add a new task.</p></div>{% endfor %}
+        </div>
+    </form>
+</section>
+{% endblock %}

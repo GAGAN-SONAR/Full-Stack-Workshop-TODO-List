@@ -1,0 +1,26 @@
+<article class="task-row" data-task-id="{{ task.id }}">
+    <form action="{{ url_for('tasks.toggle_task', task_id=task.id) }}" method="post">
+        <button class="task-checkbox {{ 'checked' if task.status == 'Completed' }}" type="submit" title="Toggle completion"><i class="bi bi-check"></i></button>
+    </form>
+    <div class="task-main">
+        <div class="task-name"><strong class="{{ 'completed-text' if task.status == 'Completed' }}">{{ task.title }}</strong>{% if task.is_important %}<i class="bi bi-star-fill important"></i>{% endif %}</div>
+        {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+        <div class="task-meta">
+            {% if task.project %}<span><i class="bi bi-folder2"></i>{{ task.project.name }}</span>{% endif %}
+            {% if task.category %}<span class="category-dot" style="--dot: {{ task.category.color }}"><i></i>{{ task.category.name }}</span>{% endif %}
+            {% for tag in task.tags %}<span class="tag" style="--tag: {{ tag.color }}">{{ tag.name }}</span>{% endfor %}
+            {% if task.subtasks|length %}<span><i class="bi bi-list-check"></i>{{ task.subtasks|selectattr('is_completed')|list|length }}/{{ task.subtasks|length }}</span>{% endif %}
+        </div>
+    </div>
+    <div class="task-end">
+        {% if task.due_at %}<span class="due-date"><i class="bi bi-calendar3"></i>{{ task.due_at.strftime(date_format|default('%b %d')) }}</span>{% endif %}
+        <span class="priority priority-{{ task.priority|lower }}">{{ task.priority }}</span>
+        <div class="dropdown task-menu">
+            <button type="button" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><button class="dropdown-item edit-task" type="button" data-task-id="{{ task.id }}" data-title="{{ task.title }}" data-description="{{ task.description }}" data-due="{{ task.due_at.strftime('%Y-%m-%dT%H:%M') if task.due_at }}" data-priority="{{ task.priority }}" data-status="{{ task.status }}" data-project="{{ task.project_id or '' }}" data-category="{{ task.category_id or '' }}" data-estimate="{{ task.estimated_minutes or 0 }}" data-tags="{{ task.tags|map(attribute='name')|join(', ') }}" data-important="{{ '1' if task.is_important else '' }}"><i class="bi bi-pencil"></i>Edit</button></li>
+                <li><form action="{{ url_for('tasks.delete_task', task_id=task.id) }}" method="post" class="delete-form"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-trash3"></i>Delete</button></form></li>
+            </ul>
+        </div>
+    </div>
+</article>

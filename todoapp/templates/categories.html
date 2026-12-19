@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Categories · Flowlist{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ORGANIZE</span><h1>Categories</h1><p>Use categories and tags to keep work structured.</p></div></div>
+<section class="management-grid">
+    <article class="panel create-panel">
+        <div class="panel-heading"><div><span class="eyebrow">NEW</span><h2>Create category</h2></div></div>
+        <form method="post" action="{{ url_for('projects.create_category') }}" class="management-form">
+            <label>Category name<input name="name" required placeholder="Development"></label>
+            <label>Color<input type="color" name="color" value="#20c997"></label>
+            <button class="btn btn-primary" type="submit">Create category</button>
+        </form>
+    </article>
+    <article class="panel project-list-panel">
+        <div class="panel-heading"><div><span class="eyebrow">LABELS</span><h2>Categories</h2></div></div>
+        <div class="category-cards">
+            {% for category in categories %}
+            <div class="category-card"><span style="--category: {{ category.color }}"></span><strong>{{ category.name }}</strong><small>{{ category.tasks|length }} tasks</small><form action="{{ url_for('projects.edit_category', category_id=category.id) }}" method="post" class="edit-category-form"><input type="hidden" name="name" value="{{ category.name }}"><input type="hidden" name="color" value="{{ category.color }}"><button type="submit" class="icon-button" title="Edit"><i class="bi bi-pencil"></i></button></form><form action="{{ url_for('projects.delete_category', category_id=category.id) }}" method="post" class="confirm-delete"><button type="submit" class="icon-button" title="Delete"><i class="bi bi-trash3"></i></button></form></div>
+            {% else %}<div class="empty-inline">No categories yet.</div>{% endfor %}
+        </div>
+        <div class="tag-section"><span class="eyebrow">TAGS</span><div>{% for tag in tags %}<span class="tag" style="--tag: {{ tag.color }}">{{ tag.name }}</span>{% else %}<small>No tags yet.</small>{% endfor %}</div></div>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Projects · Flowlist{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">WORKSPACE</span><h1>Projects</h1><p>Organize tasks into focused workspaces.</p></div></div>
+<section class="management-grid">
+    <article class="panel create-panel">
+        <div class="panel-heading"><div><span class="eyebrow">NEW</span><h2>Create project</h2></div></div>
+        <form method="post" action="{{ url_for('projects.create_project') }}" class="management-form">
+            <label>Project name<input name="name" required placeholder="Website redesign"></label>
+            <label>Description<textarea name="description" rows="3" placeholder="Project notes"></textarea></label>
+            <label>Color<input type="color" name="color" value="#6c63ff"></label>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i>Create project</button>
+        </form>
+    </article>
+    <article class="panel project-list-panel">
+        <div class="panel-heading"><div><span class="eyebrow">ALL PROJECTS</span><h2>{{ projects|length }} projects</h2></div></div>
+        <div class="project-cards">
+            {% for project in projects %}
+            {% set total = project.tasks|length %}
+            {% set completed = project.tasks|selectattr('status','equalto','Completed')|list|length %}
+            {% set progress = ((completed / total * 100)|round|int) if total else 0 %}
+            <div class="project-card">
+                <a class="project-card-link" href="{{ url_for('projects.project_detail', project_id=project.id) }}">
+                <div class="project-icon" style="--project: {{ project.color }}"><i class="bi bi-folder2"></i></div>
+                <div><strong>{{ project.name }}</strong><small>{{ total }} task{{ '' if total == 1 else 's' }}</small></div>
+                <div class="project-progress"><span style="width: {{ progress }}%"></span></div><b>{{ progress }}%</b>
+                </a>
+                <form action="{{ url_for('projects.edit_project', project_id=project.id) }}" method="post" class="edit-project-form"><input type="hidden" name="name" value="{{ project.name }}"><input type="hidden" name="description" value="{{ project.description }}"><input type="hidden" name="color" value="{{ project.color }}"><button type="submit" class="icon-button" title="Edit project"><i class="bi bi-pencil"></i></button></form>
+                <form action="{{ url_for('projects.delete_project', project_id=project.id) }}" method="post" class="confirm-delete"><button type="submit" class="icon-button" title="Delete project"><i class="bi bi-trash3"></i></button></form>
+            </div>
+            {% else %}<div class="empty-inline">No projects yet.</div>{% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

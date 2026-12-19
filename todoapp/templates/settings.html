@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Settings · Flowlist{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Personalize your workspace and manage data.</p></div></div>
+<section class="settings-grid">
+    <article class="panel settings-panel">
+        <div class="panel-heading"><div><span class="eyebrow">APPEARANCE</span><h2>General preferences</h2></div></div>
+        <form method="post" action="{{ url_for('settings.settings') }}" class="settings-form">
+            <label>Theme<select name="theme"><option value="light" {{ 'selected' if theme == 'light' }}>Light</option><option value="dark" {{ 'selected' if theme == 'dark' }}>Dark</option></select></label>
+            <label>Date format<select name="date_format"><option value="%b %d, %Y" {{ 'selected' if date_format == '%b %d, %Y' }}>Dec 18, 2026</option><option value="%Y-%m-%d" {{ 'selected' if date_format == '%Y-%m-%d' }}>2026-12-18</option><option value="%d/%m/%Y" {{ 'selected' if date_format == '%d/%m/%Y' }}>18/12/2026</option></select></label>
+            <label>Time format<select name="time_format"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
+            <button class="btn btn-primary" type="submit">Save preferences</button>
+        </form>
+    </article>
+    <article class="panel settings-panel">
+        <div class="panel-heading"><div><span class="eyebrow">DATA</span><h2>Export and backup</h2></div></div>
+        <div class="data-actions">
+            <a href="{{ url_for('settings.export_tasks', format='csv') }}"><span><i class="bi bi-file-earmark-spreadsheet"></i></span><div><strong>Export CSV</strong><small>Spreadsheet-compatible task archive</small></div><i class="bi bi-download"></i></a>
+            <a href="{{ url_for('settings.export_tasks', format='json') }}"><span><i class="bi bi-file-earmark-code"></i></span><div><strong>Export JSON</strong><small>Structured task data</small></div><i class="bi bi-download"></i></a>
+            <a href="{{ url_for('settings.backup_database') }}"><span><i class="bi bi-database"></i></span><div><strong>Database backup</strong><small>Download a copy of SQLite database</small></div><i class="bi bi-download"></i></a>
+        </div>
+    </article>
+</section>
+{% endblock %}

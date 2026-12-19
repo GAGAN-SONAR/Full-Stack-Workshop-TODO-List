@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Flowlist{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">MY WORKSPACE</span><h1>{{ greeting }}, {{ profile_name }}</h1><p>{{ today_label }} · Here's what's happening today.</p></div>
+    <button class="quick-add heading-add" type="button" data-bs-toggle="modal" data-bs-target="#taskModal"><i class="bi bi-plus-lg"></i>Add task</button>
+</div>
+<section class="stat-grid">
+    <article class="stat-card"><div class="stat-icon purple"><i class="bi bi-list-check"></i></div><div><span>Total tasks</span><strong>{{ stats.total }}</strong></div><small><i class="bi bi-arrow-up"></i>All records</small></article>
+    <article class="stat-card"><div class="stat-icon green"><i class="bi bi-check2-circle"></i></div><div><span>Completed</span><strong>{{ stats.completed }}</strong></div><small class="success">{{ stats.percentage }}% completion</small></article>
+    <article class="stat-card"><div class="stat-icon blue"><i class="bi bi-clock"></i></div><div><span>In progress</span><strong>{{ stats.in_progress }}</strong></div><small>Active work</small></article>
+    <article class="stat-card"><div class="stat-icon red"><i class="bi bi-exclamation-circle"></i></div><div><span>Overdue</span><strong>{{ stats.overdue }}</strong></div><small class="danger-text">Needs attention</small></article>
+</section>
+<section class="dashboard-grid">
+    <article class="panel chart-panel">
+        <div class="panel-heading"><div><span class="eyebrow">PRODUCTIVITY</span><h2>Weekly overview</h2></div><span class="completion-badge">{{ stats.percentage }}%</span></div>
+        <div class="bar-chart" id="barChart" data-values='{{ week_values|tojson }}' data-labels='{{ week_labels|tojson }}'></div>
+    </article>
+    <article class="panel today-panel">
+        <div class="panel-heading"><div><span class="eyebrow">SCHEDULE</span><h2>Today</h2></div><a href="{{ url_for('main.today') }}">View all</a></div>
+        <div class="today-summary"><div class="progress-ring" style="--progress: {{ stats.percentage }}"><span>{{ stats.percentage }}%</span></div><div><strong>{{ stats.today }} tasks</strong><small>scheduled today</small></div></div>
+        {% for task in today_tasks[:4] %}
+        <div class="mini-task"><form action="{{ url_for('tasks.toggle_task', task_id=task.id) }}" method="post"><button class="task-checkbox {{ 'checked' if task.status == 'Completed' }}" type="submit"><i class="bi bi-check"></i></button></form><div><strong>{{ task.title }}</strong><small>{{ task.due_at.strftime('%I:%M %p') if task.due_at else 'No time set' }}</small></div></div>
+        {% else %}
+        <div class="empty-inline"><i class="bi bi-cup-hot"></i>No tasks scheduled today.</div>
+        {% endfor %}
+    </article>
+</section>
+<section class="bottom-grid">
+    <article class="panel task-panel">
+        <div class="panel-heading"><div><span class="eyebrow">UP NEXT</span><h2>Task overview</h2></div><a href="{{ url_for('main.task_list') }}">View all</a></div>
+        {% for task in tasks %}
+        {% include "partials/task_row.html" %}
+        {% else %}<div class="empty-state"><i class="bi bi-check2-circle"></i><strong>All clear</strong><p>You have no pending tasks.</p></div>{% endfor %}
+    </article>
+    <article class="panel activity-panel">
+        <div class="panel-heading"><div><span class="eyebrow">RECENT</span><h2>Completed</h2></div></div>
+        {% for task in recent_completed %}
+        <div class="activity-item"><span class="activity-check"><i class="bi bi-check"></i></span><div><strong>{{ task.title }}</strong><small>{{ task.completed_at.strftime('%b %d') if task.completed_at else 'Recently' }}</small></div></div>
+        {% else %}<div class="empty-inline">No completed tasks yet.</div>{% endfor %}
+    </article>
+</section>
+{% endblock %}
